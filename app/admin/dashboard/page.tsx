@@ -37,6 +37,8 @@ export default function AdminDashboardPage() {
   // }
 
   const totalPending = pendingStores.length
+  const counts = calcCounts(pendingStores)
+  const visible = pendingStores.filter((s) => s.status === "pending")
 
   const handleRefresh = async () => {
     setIsRefreshing(true)
@@ -47,6 +49,15 @@ export default function AdminDashboardPage() {
 
   const handleStatusChange = () => {
     // Refresh the pending stores list
+    handleRefresh()
+  }
+
+  const handleResolved = (resolvedId: number, action: "approve" | "reject") => {
+    setPendingStores((prev) =>
+      prev.map((store) =>
+        store.id === resolvedId ? { ...store, status: action === "approve" ? "approved" : "rejected" } : store
+      )
+    )
     handleRefresh()
   }
 
@@ -115,7 +126,7 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {pendingStores.map((store) => (
+                {visible.map((store) => (
                   <div
                     key={store.id}
                     className="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-sm transition-all duration-200"
@@ -133,11 +144,16 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
 
-                    <ApprovalActions storeId={store.storeId} email={store.email} onStatusChange={handleStatusChange} />
+                    <ApprovalActions
+                      storeId={store.storeId}
+                      email={store.email}
+                      onStatusChange={handleStatusChange}
+                      onResolved={(resolvedId) => handleResolved(resolvedId, "approve")}
+                    />
                   </div>
                 ))}
 
-                {pendingStores.length === 0 && (
+                {visible.length === 0 && (
                   <div className="text-center py-12">
                     <AlertTriangle className="h-12 w-12 text-green-500 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-slate-900 mb-2">All caught up!</h3>
