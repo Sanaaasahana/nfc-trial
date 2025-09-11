@@ -1,13 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-
-// Mock store registration - in real app, this would save to database
-const pendingStores: Array<{
-  storeId: string
-  email: string
-  password: string
-  status: string
-  createdAt: string
-}> = []
+import { createPendingStore, listStores } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,20 +9,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "All fields are required" }, { status: 400 })
     }
 
-    // Check if store ID already exists
-    const existingStore = pendingStores.find((store) => store.storeId === storeId)
-    if (existingStore) {
-      return NextResponse.json({ error: "Store ID already exists" }, { status: 409 })
-    }
+    // Demo: store a simple hash placeholder. Replace with bcrypt in real app
+    const passwordHash = `sha:${Buffer.from(password).toString("base64")}`
 
-    // Add to pending stores
-    pendingStores.push({
-      storeId,
-      email,
-      password, // In real app, hash this password
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    })
+    await createPendingStore(storeId, email, passwordHash)
 
     return NextResponse.json({
       success: true,
@@ -42,7 +24,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Export pending stores for admin access
 export async function GET() {
-  return NextResponse.json({ stores: pendingStores })
+  const stores = await listStores()
+  return NextResponse.json({ stores })
 }
