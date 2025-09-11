@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAdminSession } from "@/lib/auth"
 import { sendEmail, createApprovalEmail, createDenialEmail } from "@/lib/email"
+import { approveOrDenyStore } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,8 +21,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid action" }, { status: 400 })
     }
 
-    // In a real app, update the database here
-    console.log(`[v0] ${action} store: ${storeId}`)
+    await approveOrDenyStore(storeId, action)
 
     // Send appropriate email
     let emailSent = false
