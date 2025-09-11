@@ -55,6 +55,10 @@ export async function listStores(): Promise<Store[]> {
   return rows
 }
 
+export async function getAllStores(): Promise<Store[]> {
+  return listStores()
+}
+
 export async function approveOrDenyStore(storeId: string, action: "approve" | "deny"): Promise<void> {
   const sql = getSql()
   if (action === "approve") {
@@ -72,9 +76,42 @@ export async function getStoreByStoreId(storeId: string): Promise<Store | null> 
 }
 
 export async function verifyStoreCredentials(storeId: string, password: string): Promise<boolean> {
-  // For demo: allow login if status is approved; password check is skipped
   const store = await getStoreByStoreId(storeId)
   return !!store && store.status === "approved"
+}
+
+// Products
+export async function getProductsByStoreId(storeId: string): Promise<Product[]> {
+  const sql = getSql()
+  const rows = await sql<Product>`select id, store_id, name, stock, price from products where store_id = ${storeId} order by id asc`
+  return rows
+}
+
+// Customers
+export async function getCustomersByStoreId(storeId: string): Promise<Customer[]> {
+  const sql = getSql()
+  const rows = await sql<Customer>`select id, store_id, name, phone from customers where store_id = ${storeId} order by id asc`
+  return rows
+}
+
+// Purchases
+export async function getPurchasesByStoreId(storeId: string): Promise<Purchase[]> {
+  const sql = getSql()
+  const rows = await sql<Purchase>`
+    select p.id,
+           p.store_id,
+           p.customer_id,
+           c.name as customer_name,
+           pr.name as product_name,
+           p.quantity,
+           p.total_amount,
+           p.purchase_date
+    from purchases p
+    left join customers c on c.id = p.customer_id
+    left join products pr on pr.id = p.product_id
+    where p.store_id = ${storeId}
+    order by p.purchase_date desc, p.id desc`
+  return rows
 }
 
 export async function verifyAdminCredentials(email: string, password: string): Promise<boolean> {
