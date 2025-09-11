@@ -1,64 +1,68 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { ApprovalActions } from "@/components/approval-actions"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Clock, Users, Store, AlertTriangle, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
-// Mock pending stores data - in real app, fetch from database
-const initialPendingStores = [
-  {
-    id: 1,
-    storeId: "TECH001",
-    email: "tech@store.com",
-    status: "pending",
-    createdAt: "2024-01-20T10:30:00Z",
-  },
-  {
-    id: 2,
-    storeId: "FASHION02",
-    email: "fashion@boutique.com",
-    status: "pending",
-    createdAt: "2024-01-21T14:15:00Z",
-  },
-]
+interface StoreItem {
+  id: string
+  storeId: string
+  email: string
+  status: string
+  createdAt: string
+}
+
+function calcCounts(items: StoreItem[]) {
+  const pending = items.filter((s) => s.status === "pending").length
+  const approved = items.filter((s) => s.status === "approved").length
+  const total = items.length
+  return { pending, approved, total }
+}
 
 export default function AdminDashboardPage() {
-  const [pendingStores, setPendingStores] = useState(initialPendingStores)
+  const [stores, setStores] = useState<StoreItem[]>([])
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  // In a real app, check session server-side
-  // const session = await getAdminSession()
-  // if (!session?.isAuthenticated) {
-  //   redirect("/admin/login")
-  // }
+  const loadStores = async () => {
+    setIsRefreshing(true)
+    try {
+      const res = await fetch("/api/store/auth/signup", { method: "GET" })
+      const data = await res.json()
+      const list: StoreItem[] = (data?.stores || []).map((s: any, i: number) => ({
+        id: String(i) + ":" + s.store_id ?? s.storeId,
+        storeId: s.store_id ?? s.storeId,
+        email: s.email,
+        status: s.status,
+        createdAt: s.created_at ?? s.createdAt,
+      }))
+      setStores(list)
+    } catch (e) {
+      // ignore
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
 
-  const totalPending = pendingStores.length
-  const counts = calcCounts(pendingStores)
-  const visible = pendingStores.filter((s) => s.status === "pending")
+  useEffect(() => {
+    loadStores()
+  }, [])
+
+  const counts = calcCounts(stores)
+  const visible = stores.filter((s) => s.status === "pending")
 
   const handleRefresh = async () => {
-    setIsRefreshing(true)
-    // In real app, fetch latest data from API
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    setIsRefreshing(false)
+    await loadStores()
   }
 
-  const handleStatusChange = () => {
-    // Refresh the pending stores list
-    handleRefresh()
-  }
-
-  const handleResolved = (resolvedId: number, action: "approve" | "reject") => {
-    setPendingStores((prev) =>
-      prev.map((store) =>
-        store.id === resolvedId ? { ...store, status: action === "approve" ? "approved" : "rejected" } : store
-      )
+  const handleResolved = (resolvedStoreId: string, action: "approve" | "deny") => {
+    setStores((prev) =>
+      prev.map((s) => (s.storeId === resolvedStoreId ? { ...s, status: action === "approve" ? "approved" : "denied" } : s))
     )
-    handleRefresh()
   }
 
   return (
@@ -73,10 +77,15 @@ export default function AdminDashboardPage() {
               <h1 className="text-3xl font-bold text-slate-900 mb-2">Admin Dashboard</h1>
               <p className="text-slate-600">Manage store registrations and user approvals</p>
             </div>
-            <Button onClick={handleRefresh} disabled={isRefreshing} variant="outline" size="sm">
-              <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
+            <div className="flex items-center gap-2">
+              <Link href="/">
+                <Button variant="outline" size="sm">Back to Home</Button>
+              </Link>
+              <Button onClick={handleRefresh} disabled={isRefreshing} variant="outline" size="sm">
+                <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
+                Refresh
+              </Button>
+            </div>
           </div>
 
           {/* Stats Cards */}
@@ -87,7 +96,7 @@ export default function AdminDashboardPage() {
                 <Clock className="h-4 w-4 text-orange-600" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-slate-900">{totalPending}</div>
+                <div className="text-2xl font-bold text-slate-900">{counts.pending}</div>
                 <p className="text-xs text-slate-500 mt-1">Awaiting review</p>
               </CardContent>
             </Card>
@@ -98,7 +107,7 @@ export default function AdminDashboardPage() {
                 <Store className="h-4 w-4 text-green-600" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-slate-900">1</div>
+                <div className="text-2xl font-bold text-slate-900">{counts.approved}</div>
                 <p className="text-xs text-slate-500 mt-1">Approved and active</p>
               </CardContent>
             </Card>
@@ -109,7 +118,7 @@ export default function AdminDashboardPage() {
                 <Users className="h-4 w-4 text-blue-600" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-slate-900">{totalPending + 1}</div>
+                <div className="text-2xl font-bold text-slate-900">{counts.total}</div>
                 <p className="text-xs text-slate-500 mt-1">All registered stores</p>
               </CardContent>
             </Card>
@@ -147,8 +156,8 @@ export default function AdminDashboardPage() {
                     <ApprovalActions
                       storeId={store.storeId}
                       email={store.email}
-                      onStatusChange={handleStatusChange}
                       onResolved={(resolvedId) => handleResolved(resolvedId, "approve")}
+                      onStatusChange={handleRefresh}
                     />
                   </div>
                 ))}
