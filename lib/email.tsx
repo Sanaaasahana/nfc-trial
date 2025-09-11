@@ -1,5 +1,5 @@
 // Email service for sending notifications
-// In production, integrate with services like Resend, SendGrid, or Nodemailer
+// Uses Resend if RESEND_API_KEY is set; otherwise falls back to console log
 
 export interface EmailTemplate {
   to: string
@@ -10,16 +10,37 @@ export interface EmailTemplate {
 
 export async function sendEmail(template: EmailTemplate): Promise<boolean> {
   try {
-    // Mock email sending - in production, use actual email service
-    console.log("[v0] Email would be sent:", {
+    const apiKey = process.env.RESEND_API_KEY
+    if (apiKey) {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || "no-reply@your-domain.dev",
+          to: [template.to],
+          subject: template.subject,
+          html: template.html,
+          text: template.text,
+        }),
+      })
+      if (!res.ok) {
+        const errText = await res.text()
+        console.error("Resend error:", res.status, errText)
+        return false
+      }
+      return true
+    }
+
+    // Fallback: mock email sending in logs
+    console.log("[mock-email]", {
       to: template.to,
       subject: template.subject,
       preview: template.text.substring(0, 100) + "...",
     })
-
-    // Simulate email sending delay
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
+    await new Promise((resolve) => setTimeout(resolve, 500))
     return true
   } catch (error) {
     console.error("Email sending failed:", error)
@@ -86,15 +107,6 @@ export function createApprovalEmail(storeId: string, email: string): EmailTempla
           <a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/store/login" class="cta-button">
             Access Your Dashboard
           </a>
-          
-          <h3>What's Next?</h3>
-          <ul>
-            <li><strong>Dashboard:</strong> View your product inventory and stock levels</li>
-            <li><strong>Customers:</strong> Manage customer information and contacts</li>
-            <li><strong>Purchases:</strong> Track sales and revenue analytics</li>
-          </ul>
-          
-          <p>If you have any questions or need assistance, please don't hesitate to contact our support team.</p>
         </div>
         
         <div class="footer">
@@ -117,13 +129,6 @@ export function createApprovalEmail(storeId: string, email: string): EmailTempla
     - Use your registration password
 
     Access your dashboard: ${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/store/login
-
-    What you can do:
-    - View product inventory and stock levels
-    - Manage customer information
-    - Track sales and revenue analytics
-
-    Welcome to Store Management System!
   `
 
   return { to: email, subject, html, text }
@@ -176,8 +181,6 @@ export function createDenialEmail(storeId: string, email: string, reason?: strin
           }
           
           <p>You are welcome to submit a new application in the future. Please ensure all information is accurate and complete.</p>
-          
-          <p>If you have any questions about this decision, please contact our support team.</p>
         </div>
         
         <div class="footer">
@@ -192,17 +195,8 @@ export function createDenialEmail(storeId: string, email: string, reason?: strin
   const text = `
     Hello ${storeId},
 
-    Thank you for your interest in our Store Management System. 
-    
     Unfortunately, we are unable to approve your store registration at this time.
-    
     ${reason ? `Reason: ${reason}` : ""}
-    
-    You are welcome to submit a new application in the future.
-    
-    If you have questions, please contact our support team.
-    
-    Store Management System
   `
 
   return { to: email, subject, html, text }
