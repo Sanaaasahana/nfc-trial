@@ -1,131 +1,219 @@
-// For now, we'll use mock data since no integration is set up
-// This can be easily switched to real database when Neon is connected
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Store, Shield, Users, BarChart3, CheckCircle, ArrowRight } from "lucide-react"
 
-export interface Store {
-  id: number
-  store_id: string
-  email: string
-  status: "pending" | "approved" | "denied"
-  created_at: string
-  approved_at?: string
-}
+export default function HomePage() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[length:20px_20px] opacity-30 pointer-events-none"></div>
 
-export interface Product {
-  id: number
-  store_id: string
-  name: string
-  stock: number
-  price: number
-}
+      <div className="relative z-10">
+        {/* Header */}
+        <header className="border-b border-white/10 backdrop-blur-sm bg-black/10">
+          <div className="container mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl flex items-center justify-center">
+                  <Store className="w-5 h-5 text-white" />
+                </div>
+                <h1 className="text-xl font-bold text-white">Store Management System</h1>
+              </div>
+              <nav className="hidden md:flex items-center gap-4">
+                <Link href="/store/login">
+                  <Button variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
+                    Store Login
+                  </Button>
+                </Link>
+                <Link href="/admin/login">
+                  <Button
+                    variant="outline"
+                    className="border-white/20 text-white hover:bg-white/10 hover:text-white bg-transparent"
+                  >
+                    Admin Access
+                  </Button>
+                </Link>
+              </nav>
+            </div>
+          </div>
+        </header>
 
-export interface Customer {
-  id: number
-  store_id: string
-  name: string
-  phone: string
-}
+        {/* Hero Section */}
+        <section className="py-20 px-4 bg-gradient-to-b from-transparent to-black/5">
+          <div className="container mx-auto text-center">
+            <div className="max-w-4xl mx-auto">
+              <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 text-balance">
+                Modern Store Management
+                <span className="text-cyan-400 font-bold"> Made Simple</span>
+              </h1>
+              <p className="text-xl text-slate-300 mb-8 text-pretty max-w-2xl mx-auto">
+                Streamline your inventory, manage customers, and track sales with our comprehensive store management
+                platform. Built for modern businesses.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/store/signup">
+                  <Button
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white px-8 py-3 text-lg shadow-lg"
+                  >
+                    Get Started
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+                <Link href="/store/login">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-white/30 text-white hover:bg-white/10 hover:text-white px-8 py-3 text-lg bg-transparent backdrop-blur-sm"
+                  >
+                    Store Login
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
-export interface Purchase {
-  id: number
-  store_id: string
-  customer_id: number
-  customer_name: string
-  product_name: string
-  quantity: number
-  total_amount: number
-  purchase_date: string
-}
+        {/* Features Section */}
+        <section className="py-20 px-4 bg-black/5">
+          <div className="container mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Everything You Need</h2>
+              <p className="text-slate-300 text-lg max-w-2xl mx-auto">
+                Powerful features designed to help you manage your store efficiently and grow your business.
+              </p>
+            </div>
 
-// Mock data for development
-const mockStores: Store[] = [
-  {
-    id: 1,
-    store_id: "DEMO001",
-    email: "demo@store.com",
-    status: "approved",
-    created_at: "2024-01-15T10:00:00Z",
-  },
-]
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <Card className="bg-white/5 backdrop-blur-sm border-white/10 hover:bg-white/10 transition-all duration-300">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mb-4">
+                    <BarChart3 className="w-6 h-6 text-white" />
+                  </div>
+                  <CardTitle className="text-white">Inventory Management</CardTitle>
+                  <CardDescription className="text-slate-300">
+                    Track stock levels, manage products, and get low-stock alerts in real-time.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-const mockProducts: Product[] = [
-  { id: 1, store_id: "DEMO001", name: "Wireless Headphones", stock: 25, price: 99.99 },
-  { id: 2, store_id: "DEMO001", name: "Smartphone Case", stock: 50, price: 19.99 },
-  { id: 3, store_id: "DEMO001", name: "Bluetooth Speaker", stock: 15, price: 79.99 },
-  { id: 4, store_id: "DEMO001", name: "USB Cable", stock: 100, price: 9.99 },
-  { id: 5, store_id: "DEMO001", name: "Power Bank", stock: 30, price: 49.99 },
-]
+              <Card className="bg-white/5 backdrop-blur-sm border-white/10 hover:bg-white/10 transition-all duration-300">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mb-4">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                  <CardTitle className="text-white">Customer Management</CardTitle>
+                  <CardDescription className="text-slate-300">
+                    Organize customer information and track purchase history effortlessly.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-const mockCustomers: Customer[] = [
-  { id: 1, store_id: "DEMO001", name: "John Smith", phone: "+1-555-0123" },
-  { id: 2, store_id: "DEMO001", name: "Sarah Johnson", phone: "+1-555-0456" },
-  { id: 3, store_id: "DEMO001", name: "Mike Davis", phone: "+1-555-0789" },
-]
+              <Card className="bg-white/5 backdrop-blur-sm border-white/10 hover:bg-white/10 transition-all duration-300">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4">
+                    <Shield className="w-6 h-6 text-white" />
+                  </div>
+                  <CardTitle className="text-white">Secure & Reliable</CardTitle>
+                  <CardDescription className="text-slate-300">
+                    Admin-approved accounts with secure authentication and data protection.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </div>
+          </div>
+        </section>
 
-const mockPurchases: Purchase[] = [
-  {
-    id: 1,
-    store_id: "DEMO001",
-    customer_id: 1,
-    customer_name: "John Smith",
-    product_name: "Wireless Headphones",
-    quantity: 2,
-    total_amount: 199.98,
-    purchase_date: "2024-01-20T14:30:00Z",
-  },
-  {
-    id: 2,
-    store_id: "DEMO001",
-    customer_id: 2,
-    customer_name: "Sarah Johnson",
-    product_name: "Bluetooth Speaker",
-    quantity: 1,
-    total_amount: 79.99,
-    purchase_date: "2024-01-21T09:15:00Z",
-  },
-  {
-    id: 3,
-    store_id: "DEMO001",
-    customer_id: 3,
-    customer_name: "Mike Davis",
-    product_name: "Smartphone Case",
-    quantity: 3,
-    total_amount: 59.97,
-    purchase_date: "2024-01-22T16:45:00Z",
-  },
-]
+        {/* How It Works */}
+        <section className="py-20 px-4 bg-white/5 backdrop-blur-sm">
+          <div className="container mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">How It Works</h2>
+              <p className="text-slate-300 text-lg max-w-2xl mx-auto">
+                Get started in three simple steps and begin managing your store today.
+              </p>
+            </div>
 
-// Database functions (using mock data for now)
-export async function getStoreByStoreId(storeId: string): Promise<Store | null> {
-  return mockStores.find((store) => store.store_id === storeId) || null
-}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <span className="text-2xl font-bold text-white">1</span>
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-3">Sign Up</h3>
+                <p className="text-slate-300">
+                  Create your store account with a unique Store ID and wait for admin approval.
+                </p>
+              </div>
 
-export async function getProductsByStoreId(storeId: string): Promise<Product[]> {
-  return mockProducts.filter((product) => product.store_id === storeId)
-}
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <CheckCircle className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-3">Get Approved</h3>
+                <p className="text-slate-300">
+                  Receive email notification once your account is approved by our admin team.
+                </p>
+              </div>
 
-export async function getCustomersByStoreId(storeId: string): Promise<Customer[]> {
-  return mockCustomers.filter((customer) => customer.store_id === storeId)
-}
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <Store className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-3">Start Managing</h3>
+                <p className="text-slate-300">
+                  Access your dashboard and begin managing inventory, customers, and sales.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-export async function getPurchasesByStoreId(storeId: string): Promise<Purchase[]> {
-  return mockPurchases.filter((purchase) => purchase.store_id === storeId)
-}
+        {/* CTA Section */}
+        <section className="py-20 px-4 bg-gradient-to-t from-black/10 to-transparent">
+          <div className="container mx-auto text-center">
+            <div className="max-w-2xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Ready to Get Started?</h2>
+              <p className="text-slate-300 text-lg mb-8">
+                Join hundreds of stores already using our platform to streamline their operations.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/store/signup">
+                  <Button
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white px-8 py-3 text-lg shadow-lg"
+                  >
+                    Create Store Account
+                  </Button>
+                </Link>
+                <Link href="/admin/login">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-white/30 text-white hover:bg-white/10 hover:text-white px-8 py-3 text-lg bg-transparent backdrop-blur-sm"
+                  >
+                    Admin Portal
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
-export async function getPendingStores(): Promise<Store[]> {
-  return mockStores.filter((store) => store.status === "pending")
-}
-
-export async function getAllStores(): Promise<Store[]> {
-  return mockStores
-}
-
-// Authentication helpers
-export async function verifyStoreCredentials(storeId: string, password: string): Promise<boolean> {
-  // Mock authentication - in real app, compare with hashed password
-  const store = await getStoreByStoreId(storeId)
-  return store?.status === "approved" && password === "demo123"
-}
-
-export async function verifyAdminCredentials(email: string, password: string): Promise<boolean> {
-  return email === "sahanapradeep2207@gmail.com" && password === "Sm2226#"
+        {/* Footer */}
+        <footer className="border-t border-white/10 py-8 px-4 bg-black/10 backdrop-blur-sm">
+          <div className="container mx-auto">
+            <div className="flex flex-col md:flex-row items-center justify-between">
+              <div className="flex items-center gap-3 mb-4 md:mb-0">
+                <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-lg flex items-center justify-center">
+                  <Store className="w-4 h-4 text-white" />
+                </div>
+                <span className="text-white font-medium">Store Management System</span>
+              </div>
+              <p className="text-slate-400 text-sm">© 2024 Store Management System. All rights reserved.</p>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  )
 }
