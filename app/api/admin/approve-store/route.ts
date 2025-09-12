@@ -3,6 +3,8 @@ import { getAdminSession } from "@/lib/auth"
 import { sendEmail, createApprovalEmail, createDenialEmail } from "@/lib/email"
 import { approveOrDenyStore } from "@/lib/db"
 
+export const runtime = "nodejs"
+
 export async function POST(request: NextRequest) {
   try {
     const session = await getAdminSession()
