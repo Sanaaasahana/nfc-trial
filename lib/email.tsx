@@ -1,6 +1,8 @@
 // Email service for sending notifications
 // Uses Resend if RESEND_API_KEY is set; otherwise falls back to console log
 
+import { Resend } from 'resend'
+
 export interface EmailTemplate {
   to: string
   subject: string
@@ -12,30 +14,28 @@ export async function sendEmail(template: EmailTemplate): Promise<boolean> {
   try {
     const apiKey = process.env.RESEND_API_KEY
     if (apiKey) {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: process.env.RESEND_FROM_EMAIL || "no-reply@your-domain.dev",
-          to: [template.to],
-          subject: template.subject,
-          html: template.html,
-          text: template.text,
-        }),
+      console.log("Sending email via Resend to:", template.to)
+      const resend = new Resend(apiKey)
+      
+      const { data, error } = await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
+        to: [template.to],
+        subject: template.subject,
+        html: template.html,
+        text: template.text,
       })
-      if (!res.ok) {
-        const errText = await res.text()
-        console.error("Resend error:", res.status, errText)
+      
+      if (error) {
+        console.error("Resend error:", error)
         return false
       }
+      
+      console.log("Email sent successfully:", data)
       return true
     }
 
     // Fallback: mock email sending in logs
-    console.log("[mock-email]", {
+    console.log("[MOCK EMAIL - Set RESEND_API_KEY to send real emails]", {
       to: template.to,
       subject: template.subject,
       preview: template.text.substring(0, 100) + "...",
