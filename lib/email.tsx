@@ -13,12 +13,20 @@ export interface EmailTemplate {
 export async function sendEmail(template: EmailTemplate): Promise<boolean> {
   try {
     const apiKey = process.env.RESEND_API_KEY
+    console.log("API Key exists:", !!apiKey)
+    console.log("API Key preview:", apiKey ? `${apiKey.substring(0, 10)}...` : "Not found")
+    
     if (apiKey) {
       console.log("Sending email via Resend to:", template.to)
+      console.log("From email:", process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev")
+      
       const resend = new Resend(apiKey)
       
+      const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev"
+      const fromName = process.env.RESEND_FROM_NAME || "Store Portal"
+
       const { data, error } = await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
+        from: `${fromName} <${fromEmail}>`,
         to: [template.to],
         subject: template.subject,
         html: template.html,
@@ -26,7 +34,7 @@ export async function sendEmail(template: EmailTemplate): Promise<boolean> {
       })
       
       if (error) {
-        console.error("Resend error:", error)
+        console.error("Resend error details:", JSON.stringify(error, null, 2))
         return false
       }
       
@@ -43,7 +51,8 @@ export async function sendEmail(template: EmailTemplate): Promise<boolean> {
     await new Promise((resolve) => setTimeout(resolve, 500))
     return true
   } catch (error) {
-    console.error("Email sending failed:", error)
+    console.error("Email sending failed with error:", error)
+    console.error("Error details:", JSON.stringify(error, null, 2))
     return false
   }
 }
