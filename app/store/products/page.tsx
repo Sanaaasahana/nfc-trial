@@ -38,9 +38,15 @@ export default function StoreProductsPage() {
     setLoading(true)
     try {
       const res = await fetch("/api/store/products")
+      if (!res.ok) {
+        console.error("Failed to load products:", res.status)
+        return
+      }
       const data = await res.json()
       setItems(data.items || [])
       setCategoryCounts(data.categoryCounts || [])
+    } catch (error) {
+      console.error("Error loading products:", error)
     } finally {
       setLoading(false)
     }
@@ -55,16 +61,25 @@ export default function StoreProductsPage() {
     if (!name || !category || price === "" || quantity === "") return
     setLoading(true)
     try {
-      await fetch("/api/store/products", {
+      const response = await fetch("/api/store/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, category, price: Number(price), quantity: Number(quantity) }),
       })
+      
+      if (!response.ok) {
+        const errorData = await response.json()
+        console.error("Failed to add product:", errorData)
+        return
+      }
+      
       setName("")
       setCategory("")
       setPrice("")
       setQuantity(1)
       await load()
+    } catch (error) {
+      console.error("Error adding product:", error)
     } finally {
       setLoading(false)
     }
